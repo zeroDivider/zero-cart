@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Holds the id of a newly added item so [ListScreen] can scroll to it.
 ///
-/// Submit and inline-error state live in [AddItemRow] (ADR-0007 / APP-014c).
+/// Submit and inline-error state live in [AddItemComposer] (ADR-0007 / APP-UX01).
 class AddItemNotifier extends Notifier<String?> {
   AddItemNotifier(this.listId);
 

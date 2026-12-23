@@ -573,17 +573,29 @@
   "@listEmptyTitle": {
     "description": "Empty-state headline on an empty shopping list"
   },
-  "listEmptyBody": "Type above and press Enter.",
+  "listEmptyBody": "Type below and press Enter.",
   "@listEmptyBody": {
     "description": "Empty-state supporting text on an empty shopping list"
   },
   "addItemHint": "Add an item",
   "@addItemHint": {
-    "description": "Hint and semantics for the inline list add row"
+    "description": "Hint for the list add-item composer name field"
   },
-  "addItemDetailsToggle": "Details",
-  "@addItemDetailsToggle": {
-    "description": "Toggle that reveals the description field on the add row"
+  "addItemDetailsHint": "e.g. 2L, lactose-free",
+  "@addItemDetailsHint": {
+    "description": "Example hint for the optional details field on the add-item composer"
+  },
+  "addItemNameLabel": "Item name",
+  "@addItemNameLabel": {
+    "description": "Semantic label for the add-item composer name field"
+  },
+  "addItemDetailsLabel": "Details (optional)",
+  "@addItemDetailsLabel": {
+    "description": "Semantic label for the add-item composer details field"
+  },
+  "addItemButtonLabel": "Add item",
+  "@addItemButtonLabel": {
+    "description": "Semantic label for the add-item composer submit button"
   },
   "purchasedSection": "{count, plural, one{Purchased ({count})} other{Purchased ({count})}}",
   "@purchasedSection": {

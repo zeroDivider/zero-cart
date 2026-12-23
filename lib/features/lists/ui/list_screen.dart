@@ -17,7 +17,7 @@ import 'package:zero_cart/features/lists/finish_list_undo.dart';
 import 'package:zero_cart/features/lists/lists_providers.dart';
 import 'package:zero_cart/features/lists/lists_repository.dart';
 import 'package:zero_cart/features/lists/remove_item_undo.dart';
-import 'package:zero_cart/features/lists/ui/add_item_row.dart';
+import 'package:zero_cart/features/lists/ui/add_item_composer.dart';
 import 'package:zero_cart/features/lists/ui/sheets/finish_list_sheet.dart';
 import 'package:zero_cart/features/lists/ui/sheets/item_edit_sheet.dart';
 import 'package:zero_cart/features/lists/ui/item_row.dart';
@@ -26,7 +26,7 @@ import 'package:zero_cart/features/lists/ui/sheets/list_form_sheet.dart';
 import 'package:zero_cart/features/stores/stores_providers.dart';
 import 'package:zero_cart/l10n/generated/app_localizations.dart';
 
-/// Shopping list details: active items, inline add, purchased section (APP-012).
+/// Shopping list details: active items, docked add composer, purchased section.
 class ListScreen extends ConsumerWidget {
   const ListScreen({required this.listId, super.key});
 
@@ -402,14 +402,39 @@ class _ListScreenBodyState extends ConsumerState<_ListScreenBody> {
   void _scrollToPending(String id) {
     final ctx = _keyFor(id).currentContext;
     if (ctx == null) {
+      _revealPending(id);
       return;
     }
     ref.read(addItemNotifierProvider(list.id).notifier).clearPendingScroll();
     Scrollable.ensureVisible(
       ctx,
       duration: const Duration(milliseconds: 200),
-      alignment: 0.8,
+      alignment: 1,
     );
+  }
+
+  /// New items sit at the end of the active section and may not be built yet.
+  void _revealPending(String id) {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent) {
+      return;
+    }
+    final next = (position.pixels + position.viewportDimension).clamp(
+      0.0,
+      position.maxScrollExtent,
+    );
+    if (next == position.pixels) {
+      return;
+    }
+    _scrollController.jumpTo(next);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(addItemNotifierProvider(list.id)) == id) {
+        _scrollToPending(id);
+      }
+    });
   }
 
   Future<void> _removeItem(ListItem item) async {
@@ -523,98 +548,116 @@ class _ListScreenBodyState extends ConsumerState<_ListScreenBody> {
           });
         }
 
-        return CustomScrollView(
-          key: const Key('list_items_scroll'),
-          controller: _scrollController,
-          slivers: [
-            if (list.archivedAt != null)
-              SliverToBoxAdapter(child: _statusTag(context, l10n)),
-            if (readOnly)
-              SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final item = active[index];
-                  return KeyedSubtree(
-                    key: ValueKey(item.id),
-                    child: _activeRow(item, active, index, readOnly: readOnly),
-                  );
-                }, childCount: active.length),
-              )
-            else
-              SliverReorderableList(
-                itemCount: active.length,
-                onReorderItem: (oldIndex, newIndex) {
-                  _onReorderItem(active, oldIndex, newIndex);
-                },
-                onReorderStart: (_) {
-                  HapticFeedback.lightImpact();
-                },
-                proxyDecorator: _proxyDecorator,
-                itemBuilder: (context, index) {
-                  final item = active[index];
-                  return KeyedSubtree(
-                    key: ValueKey(item.id),
-                    child: _activeRow(item, active, index, readOnly: readOnly),
-                  );
-                },
-              ),
-            if (!readOnly)
-              SliverToBoxAdapter(child: AddItemRow(listId: list.id)),
-            if (items.isEmpty && !readOnly)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(tokens.spacing24),
-                  child: Column(
-                    children: [
-                      Text(
-                        l10n.listEmptyTitle,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: tokens.spacing8),
-                      Text(
-                        l10n.listEmptyBody,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        return Column(
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                key: const Key('list_items_scroll'),
+                controller: _scrollController,
+                slivers: [
+                  if (list.archivedAt != null)
+                    SliverToBoxAdapter(child: _statusTag(context, l10n)),
+                  if (readOnly)
+                    SliverList(
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final item = active[index];
+                        return KeyedSubtree(
+                          key: ValueKey(item.id),
+                          child: _activeRow(
+                            item,
+                            active,
+                            index,
+                            readOnly: readOnly,
+                          ),
+                        );
+                      }, childCount: active.length),
+                    )
+                  else
+                    SliverReorderableList(
+                      itemCount: active.length,
+                      onReorderItem: (oldIndex, newIndex) {
+                        _onReorderItem(active, oldIndex, newIndex);
+                      },
+                      onReorderStart: (_) {
+                        HapticFeedback.lightImpact();
+                      },
+                      proxyDecorator: _proxyDecorator,
+                      itemBuilder: (context, index) {
+                        final item = active[index];
+                        return KeyedSubtree(
+                          key: ValueKey(item.id),
+                          child: _activeRow(
+                            item,
+                            active,
+                            index,
+                            readOnly: readOnly,
+                          ),
+                        );
+                      },
+                    ),
+                  if (items.isEmpty && !readOnly)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.all(tokens.spacing24),
+                        child: Column(
+                          children: [
+                            Text(
+                              l10n.listEmptyTitle,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: tokens.spacing8),
+                            Text(
+                              l10n.listEmptyBody,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            if (purchased.isNotEmpty) ...[
-              SliverToBoxAdapter(
-                child: PurchasedHeader(
-                  listId: list.id,
-                  count: purchased.length,
-                  expanded: purchasedExpanded,
-                ),
-              ),
-              if (purchasedExpanded)
-                SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final item = purchased[index];
-                    return KeyedSubtree(
-                      key: _keyFor(item.id),
-                      child: _wrapRemovable(
-                        item,
-                        ItemRow(
-                          item: item,
-                          readOnly: readOnly,
-                          onPurchasedChanged: readOnly
-                              ? null
-                              : (value) => _setPurchased(item, value),
-                          onOpenEdit: readOnly
-                              ? null
-                              : () => showItemEditSheet(context, item),
-                        ),
-                        readOnly: readOnly,
+                    ),
+                  if (purchased.isNotEmpty) ...[
+                    SliverToBoxAdapter(
+                      child: PurchasedHeader(
+                        listId: list.id,
+                        count: purchased.length,
+                        expanded: purchasedExpanded,
                       ),
-                    );
-                  }, childCount: purchased.length),
-                ),
-            ],
-            SliverToBoxAdapter(child: SizedBox(height: tokens.spacing24)),
+                    ),
+                    if (purchasedExpanded)
+                      SliverList(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final item = purchased[index];
+                          return KeyedSubtree(
+                            key: _keyFor(item.id),
+                            child: _wrapRemovable(
+                              item,
+                              ItemRow(
+                                item: item,
+                                readOnly: readOnly,
+                                onPurchasedChanged: readOnly
+                                    ? null
+                                    : (value) => _setPurchased(item, value),
+                                onOpenEdit: readOnly
+                                    ? null
+                                    : () => showItemEditSheet(context, item),
+                              ),
+                              readOnly: readOnly,
+                            ),
+                          );
+                        }, childCount: purchased.length),
+                      ),
+                  ],
+                  SliverToBoxAdapter(child: SizedBox(height: tokens.spacing24)),
+                ],
+              ),
+            ),
+            if (!readOnly) AddItemDock(listId: list.id),
           ],
         );
       },
