@@ -19,6 +19,16 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.radiusXl,
     required this.radiusCheckbox,
     required this.radiusPill,
+    required this.addItemRadius,
+    required this.addItemPadding,
+    required this.addItemDockPadding,
+    required this.addItemDockPaddingBottom,
+    required this.addItemNameMinHeight,
+    required this.addItemDetailsMinHeight,
+    required this.addItemButtonSize,
+    required this.addItemGap,
+    required this.addItemFocusRadius,
+    required this.addItemDivider,
     required this.homeBoardGap,
     required this.homeBoardRightOffset,
     required this.homeCardMinHeight,
@@ -52,6 +62,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
   final double radiusXl;
   final double radiusCheckbox;
   final double radiusPill;
+
+  /// Add-item composer (APP-UX01). Row heights are minimums and may grow.
+  final double addItemRadius;
+  final double addItemPadding;
+  final double addItemDockPadding;
+  final double addItemDockPaddingBottom;
+  final double addItemNameMinHeight;
+  final double addItemDetailsMinHeight;
+  final double addItemButtonSize;
+  final double addItemGap;
+  final double addItemFocusRadius;
+  final double addItemDivider;
 
   /// Home board layout from design system 3.12 (minimum heights may grow).
   final double homeBoardGap;
@@ -114,6 +136,16 @@ class AppTokens extends ThemeExtension<AppTokens> {
     radiusXl: 28,
     radiusCheckbox: 6,
     radiusPill: 999,
+    addItemRadius: 20,
+    addItemPadding: 6,
+    addItemDockPadding: 12,
+    addItemDockPaddingBottom: 10,
+    addItemNameMinHeight: 44,
+    addItemDetailsMinHeight: 40,
+    addItemButtonSize: 48,
+    addItemGap: 6,
+    addItemFocusRadius: 14,
+    addItemDivider: 1,
     homeBoardGap: 12,
     homeBoardRightOffset: 26,
     homeCardMinHeight: 170,
@@ -145,6 +177,16 @@ class AppTokens extends ThemeExtension<AppTokens> {
     radiusXl: 28,
     radiusCheckbox: 6,
     radiusPill: 999,
+    addItemRadius: 20,
+    addItemPadding: 6,
+    addItemDockPadding: 12,
+    addItemDockPaddingBottom: 10,
+    addItemNameMinHeight: 44,
+    addItemDetailsMinHeight: 40,
+    addItemButtonSize: 48,
+    addItemGap: 6,
+    addItemFocusRadius: 14,
+    addItemDivider: 1,
     homeBoardGap: 12,
     homeBoardRightOffset: 26,
     homeCardMinHeight: 170,
@@ -190,6 +232,16 @@ class AppTokens extends ThemeExtension<AppTokens> {
     double? radiusXl,
     double? radiusCheckbox,
     double? radiusPill,
+    double? addItemRadius,
+    double? addItemPadding,
+    double? addItemDockPadding,
+    double? addItemDockPaddingBottom,
+    double? addItemNameMinHeight,
+    double? addItemDetailsMinHeight,
+    double? addItemButtonSize,
+    double? addItemGap,
+    double? addItemFocusRadius,
+    double? addItemDivider,
     double? homeBoardGap,
     double? homeBoardRightOffset,
     double? homeCardMinHeight,
@@ -220,6 +272,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
       radiusXl: radiusXl ?? this.radiusXl,
       radiusCheckbox: radiusCheckbox ?? this.radiusCheckbox,
       radiusPill: radiusPill ?? this.radiusPill,
+      addItemRadius: addItemRadius ?? this.addItemRadius,
+      addItemPadding: addItemPadding ?? this.addItemPadding,
+      addItemDockPadding: addItemDockPadding ?? this.addItemDockPadding,
+      addItemDockPaddingBottom:
+          addItemDockPaddingBottom ?? this.addItemDockPaddingBottom,
+      addItemNameMinHeight: addItemNameMinHeight ?? this.addItemNameMinHeight,
+      addItemDetailsMinHeight:
+          addItemDetailsMinHeight ?? this.addItemDetailsMinHeight,
+      addItemButtonSize: addItemButtonSize ?? this.addItemButtonSize,
+      addItemGap: addItemGap ?? this.addItemGap,
+      addItemFocusRadius: addItemFocusRadius ?? this.addItemFocusRadius,
+      addItemDivider: addItemDivider ?? this.addItemDivider,
       homeBoardGap: homeBoardGap ?? this.homeBoardGap,
       homeBoardRightOffset: homeBoardRightOffset ?? this.homeBoardRightOffset,
       homeCardMinHeight: homeCardMinHeight ?? this.homeCardMinHeight,
@@ -261,6 +325,40 @@ class AppTokens extends ThemeExtension<AppTokens> {
       radiusXl: lerpDouble(radiusXl, other.radiusXl, t)!,
       radiusCheckbox: lerpDouble(radiusCheckbox, other.radiusCheckbox, t)!,
       radiusPill: lerpDouble(radiusPill, other.radiusPill, t)!,
+      addItemRadius: lerpDouble(addItemRadius, other.addItemRadius, t)!,
+      addItemPadding: lerpDouble(addItemPadding, other.addItemPadding, t)!,
+      addItemDockPadding: lerpDouble(
+        addItemDockPadding,
+        other.addItemDockPadding,
+        t,
+      )!,
+      addItemDockPaddingBottom: lerpDouble(
+        addItemDockPaddingBottom,
+        other.addItemDockPaddingBottom,
+        t,
+      )!,
+      addItemNameMinHeight: lerpDouble(
+        addItemNameMinHeight,
+        other.addItemNameMinHeight,
+        t,
+      )!,
+      addItemDetailsMinHeight: lerpDouble(
+        addItemDetailsMinHeight,
+        other.addItemDetailsMinHeight,
+        t,
+      )!,
+      addItemButtonSize: lerpDouble(
+        addItemButtonSize,
+        other.addItemButtonSize,
+        t,
+      )!,
+      addItemGap: lerpDouble(addItemGap, other.addItemGap, t)!,
+      addItemFocusRadius: lerpDouble(
+        addItemFocusRadius,
+        other.addItemFocusRadius,
+        t,
+      )!,
+      addItemDivider: lerpDouble(addItemDivider, other.addItemDivider, t)!,
       homeBoardGap: lerpDouble(homeBoardGap, other.homeBoardGap, t)!,
       homeBoardRightOffset: lerpDouble(
         homeBoardRightOffset,
