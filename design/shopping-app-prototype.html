@@ -54,7 +54,15 @@ button:focus-visible,input:focus-visible,.hd:focus-visible{outline:3px solid var
 pre{background:var(--bg);border-radius:12px;padding:12px;white-space:pre-wrap;font:inherit}
 .snack{position:absolute;left:12px;right:12px;bottom:84px;background:var(--on);color:var(--bg);border-radius:8px;padding:6px 6px 6px 16px;display:flex;align-items:center;z-index:7}
 .snack span{flex:1}.snack button{color:var(--t);font-weight:500}
-.add{display:flex;gap:8px;padding:12px 0}.add input{flex:1;padding:12px;border:1px solid var(--ov);border-radius:12px;background:var(--bg)}
+.dock{flex:none;background:var(--bg);border-top:1px solid var(--ol);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}.err{color:#B3261E;font-size:13px;padding:0 12px}.dark .err,.err:empty{color:inherit}.dark .err{color:#F2B8B5}.err:empty{display:none}
+.cmp{display:flex;align-items:center;gap:6px;background:var(--s1);border-radius:20px;padding:6px 6px 6px 8px;margin:0}
+.cmp .f{flex:1;min-width:0;display:flex;flex-direction:column}
+.cmp .r{display:flex;align-items:center;padding:0 8px}.cmp .r+.r{border-top:1px solid var(--ol)}
+.cmp .r:first-child{border-radius:14px 14px 0 0}.cmp .r:last-child{border-radius:0 0 14px 14px}.cmp .r:focus-within{background:var(--s2)}
+.cmp input{width:100%;min-width:0;border:0;outline:0;background:none;font:inherit;color:var(--on)}.cmp input::placeholder{color:var(--ov);opacity:.85}
+.cmp .nm{font-weight:500;height:38px}.cmp .ds{font-size:14px;height:34px}
+.cmp .go{width:44px;height:44px;border-radius:50%;background:var(--p);color:var(--op);font-size:26px;line-height:1;flex:none;display:grid;place-items:center;min-width:44px;text-align:center}
+.cmp .go:disabled{background:var(--sc);color:var(--ov);cursor:default}
 .pt{width:100%;display:flex;align-items:center;gap:8px;font-weight:500;margin-top:16px}
 .tag{background:var(--ok);color:#123B24;border-radius:10px;padding:0 8px;font-size:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;padding-top:6px}
@@ -76,7 +84,7 @@ lists:[{id:'l1',s:'s1',n:'Weekend groceries',x:0},{id:'l2',s:'s1',n:'Party',x:0}
 items:[['l1','Milk','2L, lactose-free',0],['l1','Pasta','Whole wheat, 500g',1],['l1','Bread','',0],['l1','Tomatoes','',0],['l2','Chips','',0],['l2','Lemonade','6 bottles',0],['l2','Paper cups','',0],['l3','Coffee','',0],['l4','Toothpaste','',0],['l5','Eggs','',1]].map(a=>({id:u(),l:a[0],t:a[1],d:a[2],p:a[3]})),
 inbox:[{id:u(),t:'Dishwasher tablets',d:''},{id:u(),t:'Lightbulb',d:'E27 warm white'}],
 wish:[{id:u(),s:'s2',t:'Electric toothbrush heads',d:''},{id:u(),s:'s1',t:'Olive oil',d:'Extra virgin'}]};
-const V={tab:'home',st:[],sheet:null,snack:null,pe:1,seg:'stores',theme:'system'};
+const V={ad:{t:'',d:''},sc:0,tab:'home',st:[],sheet:null,snack:null,pe:1,seg:'stores',theme:'system'};
 const q=s=>document.querySelector(s),val=i=>(q('#'+i)?.value||'').trim(),ST=i=>S.stores.find(s=>s.id==i),LI=i=>S.lists.find(l=>l.id==i);
 const its=l=>S.items.filter(i=>i.l==l),act1=()=>S.lists.filter(l=>!l.x&&!ST(l.s).x),aSt=()=>S.stores.filter(s=>!s.x);
 const dot=c=>`<span class="dot" style="background:${C[c]}"></span>`;
@@ -103,9 +111,9 @@ B('go',`<b>Wishlist</b><div class="sub">${w} items for someday</div>`,'card',G('
 const list=i=>{const l=LI(i),ro=l.x||ST(l.s).x,a=its(i),ac=a.filter(x=>!x.p),pu=a.filter(x=>x.p);
 const row=x=>`<div class="row ${x.p?'done':''}" data-id="${x.id}" ${!x.p&&!ro?'draggable="true"':''}>${ro?'':B('act','<span class="cb">'+(x.p?'✓':'')+'</span>','','data-v="tog" data-i="'+x.id+'" role="checkbox" aria-checked="'+!!x.p+'" aria-label="'+E(x.t)+'"')}<div class="c" ${ro?'':'data-a="sheet" '+G('edit',x.id)+' data-t="item"'}><div class="t">${E(x.t)}</div>${x.d?`<div class="d">${E(x.d)}</div>`:''}</div>${x.p||ro?'':`<span class="hd" tabindex="0" data-id="${x.id}" aria-label="Reorder ${E(x.t)}">⋮⋮</span>`}</div>`;
 return tp(E(l.n),1,(ro?(l.x?B('act','Restore','tb',G('rl',i)):''):B('sheet','⇪','ib',G('share',i)+' aria-label="Share"')+B('sheet','Finish','tb',G('fin',i))+B('act','Archive','tb',G('al',i))))+
-`<div class="body">${l.x?`<span class="tag">${l.x=='finished'?'Finished':'Archived'}</span>`:''}`+ac.map(row).join('')+(ro?'':`<div class="add"><input id="add" placeholder="Add an item" maxlength="50" aria-label="Add an item"></div>`)+
-(ac.length||ro?'':empty('Nothing here yet','Type above and press Enter.'))+
-(pu.length?`<button class="pt" data-a="exp">${V.pe?'▾':'▸'} Purchased (${pu.length})</button>`+(V.pe?pu.map(row).join(''):''):'')+'</div>'};
+`<div class="body">${l.x?`<span class="tag">${l.x=='finished'?'Finished':'Archived'}</span>`:''}`+ac.map(row).join('')+
+(ac.length||ro?'':empty('Nothing here yet','Type below and press Enter.'))+
+(pu.length?`<button class="pt" data-a="exp">${V.pe?'▾':'▸'} Purchased (${pu.length})</button>`+(V.pe?pu.map(row).join(''):''):'')+'</div>'+(ro?'':`<div class="dock"><div class="cmp"><div class="f"><div class="r"><input id="add" class="nm" placeholder="Add an item" maxlength="50" aria-label="Item name" autocomplete="off" value="${E(V.ad.t)}"></div><div class="r"><input id="addd" class="ds" placeholder="e.g. 2L, lactose-free" maxlength="70" aria-label="Details (optional)" autocomplete="off" value="${E(V.ad.d)}"></div></div><button class="go" data-a="addi" aria-label="Add item" ${V.ad.t.trim()?'':'disabled'}>+</button></div><div class="err" id="adderr" role="alert"></div></div>`)};
 const wish=i=>tp('Wishlist · '+E(ST(i).n),1,B('sheet','+ Add','tb',G('wadd',i)))+'<div class="body">'+(S.wish.filter(x=>x.s==i).map(x=>`<div class="row"><div class="c" data-a="sheet" ${G('edit',x.id)} data-t="wish"><div class="t">${E(x.t)}</div>${x.d?`<div class="d">${E(x.d)}</div>`:''}</div>${B('sheet','Add to list','tb',G('wc',x.id))}</div>`).join('')||empty('Wishlist is empty','Keep things for someday here.'))+'</div>';
 const arch=()=>tp('Archive',1)+`<div class="body"><div class="seg">${B('seg','Stores',V.seg=='stores'?'on':'','data-v="stores"')}${B('seg','Lists',V.seg=='lists'?'on':'','data-v="lists"')}</div>`+
 (V.seg=='stores'?S.stores.filter(s=>s.x).map(s=>`<div class="row"><div class="c" data-a="go" ${G('store',s.id)}><div class="t">${dot(s.c)} ${E(s.n)}</div></div>${B('act','Restore','tb',G('rst',s.id))}</div>`).join('')||'<p class="sub">No archived stores.</p>':
@@ -132,13 +140,13 @@ function R(){const T=V.st.length?V.st[V.st.length-1]:[V.tab],v=T[0],i=T[1];
 const s={home,inbox,stores,store,list,wish,arch,set}[v](i);
 q('#app').innerHTML=s+(V.st.length||V.sheet?'':`<button class="fab" data-a="sheet" ${G('quick')} aria-label="Quick add">+</button>`)+(V.st.length?'':`<div class="nav">${['home','inbox','stores'].map(t=>`<button data-a="tab" data-v="${t}" class="${V.tab==t?'on':''}"><b>${{home:'⌂',inbox:'✎',stores:'▣'}[t]}</b>${t[0].toUpperCase()+t.slice(1)}${t=='inbox'&&S.inbox.length?`<span class="bdg">${S.inbox.length}</span>`:''}</button>`).join('')}</div>`)+sheetH()+(V.snack?`<div class="snack" role="status"><span>${E(V.snack.m)}</span>${V.snack.u?B('undo','Undo'):''}</div>`:'');
 document.documentElement.className=V.theme=='dark'||(V.theme=='system'&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'';
-const f=q('[autofocus]');if(f)f.focus();if(V.f){q('#add')?.focus();V.f=0}}
+const f=q('[autofocus]');if(f)f.focus();if(V.f){q('#add')?.focus();V.f=0}if(V.sc){const c=q('.body');if(c)c.scrollTop=c.scrollHeight;V.sc=0}}
 let tm;const snk=(m,u)=>{clearTimeout(tm);V.snack={m,u};tm=setTimeout(()=>{V.snack=null;R()},5000)};
 const rm=(c,id)=>{const a=S[c],x=a.findIndex(y=>y.id==id),o=a.splice(x,1)[0];snk('Removed '+o.t,()=>S[c].splice(x,0,o))};
 const mv=(id,to,after)=>{const a=S.items,x=a.findIndex(y=>y.id==id),o=a.splice(x,1)[0];a.splice(a.findIndex(y=>y.id==to)+(after?1:0),0,o)};
 const mk=(l,t,d)=>S.items.push({id:u(),l,t,d,p:0});
 const A={
-tab:d=>{V.tab=d.v;V.st=[]},go:d=>V.st.push([d.v,d.i]),back:()=>V.st.pop(),close:()=>V.sheet=null,sheet:d=>V.sheet={k:d.v,i:d.i,t:d.t,...(d.v=='asg'?{s:aSt()[0].id,l:act1().find(l=>l.s==aSt()[0].id)?.id}:{}),...(d.v=='wc'?{l:act1().find(l=>l.s==S.wish.find(w=>w.id==d.i).s)?.id}:{})},
+tab:d=>{V.tab=d.v;V.st=[];V.ad={t:'',d:''}},go:d=>{V.st.push([d.v,d.i]);V.ad={t:'',d:''}},back:()=>{V.st.pop();V.ad={t:'',d:''}},addi:()=>{const t=V.ad.t.trim();if(!t||!V.st.length)return;mk(V.st.at(-1)[1],t,V.ad.d.trim());V.ad={t:'',d:''};V.f=1;V.sc=1},close:()=>V.sheet=null,sheet:d=>V.sheet={k:d.v,i:d.i,t:d.t,...(d.v=='asg'?{s:aSt()[0].id,l:act1().find(l=>l.s==aSt()[0].id)?.id}:{}),...(d.v=='wc'?{l:act1().find(l=>l.s==S.wish.find(w=>w.id==d.i).s)?.id}:{})},
 seg:d=>V.seg=d.v,theme:d=>V.theme=d.v,exp:()=>V.pe=!V.pe,snk:d=>snk(d.v),undo:()=>{V.snack.u();V.snack=null},
 qa:d=>{const t=val('t');if(!t)return;S.inbox.unshift({id:u(),t,d:val('d')});V.sheet=d.v=='more'?{k:'quick'}:null},
 sv:()=>{const h=V.sheet,x=S[h.t=='item'?'items':h.t].find(y=>y.id==h.i),t=val('t');if(!t)return;x.t=t;x.d=val('d');V.sheet=null},
@@ -156,9 +164,9 @@ ast:d=>{const m=S.lists.filter(l=>l.s==d.i&&!l.x).length;if(m)V.sheet={k:'dlg',i
 wa:()=>{const t=val('t');if(!t)return;S.wish.push({id:u(),s:V.sheet.i,t,d:val('d')});V.sheet=null},
 pl2:0,wco:()=>{const h=V.sheet,w=S.wish.find(x=>x.id==h.i);let l=h.l;if(h.nl||!l){if(!h.ln)return;l=u();S.lists.push({id:l,s:w.s,n:h.ln,x:0})}mk(l,w.t,w.d);V.sheet=null;snk('Added to '+LI(l).n)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a=='act'?b.dataset.v:b.dataset.a;(A[a]||(()=>{}))(b.dataset);R()});
-document.addEventListener('input',e=>{if(e.target.dataset.m)V.sheet[e.target.dataset.m]=e.target.value});
+document.addEventListener('input',e=>{if(e.target.dataset.m)V.sheet[e.target.dataset.m]=e.target.value;if(e.target.id=='add'){V.ad.t=e.target.value;const g=q('.cmp .go');if(g)g.disabled=!V.ad.t.trim()}if(e.target.id=='addd')V.ad.d=e.target.value});
 document.addEventListener('keydown',e=>{const t=e.target;
-if(t.id=='add'&&e.key=='Enter'&&t.value.trim()){mk(V.st.at(-1)[1],t.value.trim(),'');V.f=1;R();const c=q('.body');c.scrollTop=c.scrollHeight}
+if((t.id=='add'||t.id=='addd')&&e.key=='Enter'){e.preventDefault();if(V.ad.t.trim()){A.addi();R()}else if(t.id=='addd')q('#add').focus()}
 if(t.classList.contains('hd')&&(e.key=='ArrowUp'||e.key=='ArrowDown')){e.preventDefault();const id=t.dataset.id,l=S.items.find(x=>x.id==id).l,ac=its(l).filter(x=>!x.p),x=ac.findIndex(y=>y.id==id),o=ac[x+(e.key=='ArrowUp'?-1:1)];if(o){mv(id,o.id,e.key=='ArrowDown');R();q('.hd[data-id="'+id+'"]').focus()}}});
 let dg=null,sx=0;
 document.addEventListener('dragstart',e=>{dg=e.target.closest?.('.row')?.dataset.id});
