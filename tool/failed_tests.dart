@@ -12,6 +12,7 @@ void main(List<String> args) {
   final root = Directory.current.uri.toFilePath().replaceAll(r'\', '/');
   final suites = <int, String>{};
   final testSuite = <int, int>{};
+  final names = <int, String>{};
   final failed = <String>{};
 
   for (final line in File(args.single).readAsLinesSync()) {
@@ -29,10 +30,21 @@ void main(List<String> args) {
       case 'testStart':
         final test = event['test'] as Map<String, dynamic>;
         testSuite[test['id'] as int] = test['suiteID'] as int;
+        names[test['id'] as int] = test['name'] as String;
       case 'testDone':
         if (event['result'] == 'success' || event['skipped'] == true) continue;
         final path = suites[testSuite[event['testID']]];
-        if (path != null) failed.add(_relative(path, root));
+        if (path == null) continue;
+        final rel = _relative(path, root);
+        if (!rel.startsWith('build/bundles/')) {
+          failed.add(rel);
+          continue;
+        }
+        // Bundled test: its name starts with the source file (the group).
+        final name = names[event['testID']] ?? '';
+        final match = RegExp(r'^(test/\S+_test\.dart) ').firstMatch(name);
+        // A bundle that fails to load cannot be attributed: run all of test/.
+        failed.add(match?.group(1) ?? 'test');
     }
   }
   final sorted = failed.toList()..sort();
