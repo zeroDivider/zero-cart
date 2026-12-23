@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -1319,14 +1321,13 @@ void main() {
     expect(find.bySemanticsLabel('Item name'), findsOneWidget);
     expect(find.bySemanticsLabel('Details (optional)'), findsOneWidget);
     final add = tester.getSemantics(find.bySemanticsLabel('Add item'));
-    expect(add.hasFlag(SemanticsFlag.isButton), isTrue);
-    expect(add.hasFlag(SemanticsFlag.hasEnabledState), isTrue);
-    expect(add.hasFlag(SemanticsFlag.isEnabled), isFalse);
+    expect(add.flagsCollection.isButton, isTrue);
+    expect(add.flagsCollection.isEnabled, Tristate.isFalse);
 
     await tester.enterText(find.byKey(const Key('list_add_title')), 'Milk');
     await tester.pump();
     final enabled = tester.getSemantics(find.bySemanticsLabel('Add item'));
-    expect(enabled.hasFlag(SemanticsFlag.isEnabled), isTrue);
+    expect(enabled.flagsCollection.isEnabled, Tristate.isTrue);
     await harness.dispose(tester);
   });
 
