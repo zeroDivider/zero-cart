@@ -7,6 +7,9 @@ class FakeShareService implements ShareService {
   final List<({String text, Rect sharePositionOrigin})> calls =
       <({String text, Rect sharePositionOrigin})>[];
 
+  final List<({String path, String mimeType, Rect sharePositionOrigin})>
+  fileCalls = <({String path, String mimeType, Rect sharePositionOrigin})>[];
+
   Object? errorToThrow;
 
   @override
@@ -18,5 +21,21 @@ class FakeShareService implements ShareService {
       throw errorToThrow!;
     }
     calls.add((text: text, sharePositionOrigin: sharePositionOrigin));
+  }
+
+  @override
+  Future<void> shareFile(
+    String path, {
+    required Rect sharePositionOrigin,
+    String mimeType = 'application/json',
+  }) async {
+    if (errorToThrow != null) {
+      throw errorToThrow!;
+    }
+    fileCalls.add((
+      path: path,
+      mimeType: mimeType,
+      sharePositionOrigin: sharePositionOrigin,
+    ));
   }
 }
