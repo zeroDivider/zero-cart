@@ -51,7 +51,7 @@ Every task must pass, locally and in CI:
 6. Hard-coded colour and string checks (scripted in `tool/check.sh` from APP-003 and APP-024).
 7. Docs listed by the task are updated; deviations logged.
 
-Coverage is tracked, not enforced; the priority list above matters more than a percentage. `tool/check.sh` always runs `flutter test --coverage` and filters `*.g.dart` and `l10n/generated` into `coverage/lcov.filtered.info`. Optional HTML: `genhtml coverage/lcov.filtered.info -o coverage/html`. CI uploads the filtered report to Codecov with `fail_ci_if_error: false` so a missing `CODECOV_TOKEN` does not fail the gate. Intermediate agent steps use `tool/check_fast.sh` (no coverage).
+Coverage is tracked, not enforced; the priority list above matters more than a percentage. `tool/check.sh` always runs `flutter test --coverage` and filters `*.g.dart` and `l10n/generated` into `coverage/lcov.filtered.info`. Optional HTML: `genhtml coverage/lcov.filtered.info -o coverage/html`. CI uploads the filtered report to Codecov with `fail_ci_if_error: false` so a missing `CODECOV_TOKEN` does not fail the gate. Intermediate agent steps run format and analyze only. When the work is done, `tool/test.sh` runs the suite once without coverage and records failing files in `build/failed_tests.txt`; `tool/test.sh --failed` re-runs only those files. `tool/check_fast.sh` remains for a targeted run on request.
 
 ## 6. GitHub Actions setup
 
