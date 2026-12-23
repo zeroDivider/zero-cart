@@ -29,18 +29,14 @@ class _AddItemComposerState extends ConsumerState<AddItemComposer> {
   @override
   void initState() {
     super.initState();
-    _nameFocus.addListener(_onFocusChange);
-    _detailsFocus.addListener(_onFocusChange);
-    _name.addListener(_onFocusChange);
-    _details.addListener(_onFocusChange);
+    _name.addListener(_onTextChange);
+    _details.addListener(_onTextChange);
   }
 
   @override
   void dispose() {
-    _nameFocus.removeListener(_onFocusChange);
-    _detailsFocus.removeListener(_onFocusChange);
-    _name.removeListener(_onFocusChange);
-    _details.removeListener(_onFocusChange);
+    _name.removeListener(_onTextChange);
+    _details.removeListener(_onTextChange);
     _name.dispose();
     _details.dispose();
     _nameFocus.dispose();
@@ -48,7 +44,7 @@ class _AddItemComposerState extends ConsumerState<AddItemComposer> {
     super.dispose();
   }
 
-  void _onFocusChange() {
+  void _onTextChange() {
     if (mounted) {
       setState(() {});
     }
@@ -160,9 +156,6 @@ class _AddItemComposerState extends ConsumerState<AddItemComposer> {
                         ),
                         maxLength: maxItemTitleLength,
                         minHeight: tokens.addItemNameMinHeight,
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(tokens.addItemFocusRadius),
-                        ),
                         onChanged: _clearError,
                         onSubmitted: _submit,
                       ),
@@ -183,9 +176,6 @@ class _AddItemComposerState extends ConsumerState<AddItemComposer> {
                         ),
                         maxLength: maxItemDescriptionLength,
                         minHeight: tokens.addItemDetailsMinHeight,
-                        borderRadius: BorderRadius.vertical(
-                          bottom: Radius.circular(tokens.addItemFocusRadius),
-                        ),
                         onChanged: _clearError,
                         onSubmitted: _submit,
                       ),
@@ -268,7 +258,6 @@ class _ComposerRow extends StatelessWidget {
     required this.hintStyle,
     required this.maxLength,
     required this.minHeight,
-    required this.borderRadius,
     required this.onChanged,
     required this.onSubmitted,
   });
@@ -282,7 +271,6 @@ class _ComposerRow extends StatelessWidget {
   final TextStyle? hintStyle;
   final int maxLength;
   final double minHeight;
-  final BorderRadius borderRadius;
   final VoidCallback onChanged;
   final VoidCallback onSubmitted;
 
@@ -290,47 +278,43 @@ class _ComposerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppTokens>()!;
     final scheme = Theme.of(context).colorScheme;
-    final focused = focusNode.hasFocus;
     return MergeSemantics(
       child: Semantics(
         label: semanticsLabel,
-        child: Material(
-          color: focused ? scheme.surfaceContainerHigh : Colors.transparent,
-          borderRadius: borderRadius,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: focusNode.requestFocus,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: minHeight),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: tokens.spacing8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextField(
-                    key: fieldKey,
-                    controller: controller,
-                    focusNode: focusNode,
-                    maxLines: 1,
-                    maxLength: maxLength,
-                    textInputAction: TextInputAction.done,
-                    style: style,
-                    cursorColor: scheme.primary,
-                    decoration: InputDecoration(
-                      hintText: hint,
-                      hintStyle: hintStyle,
-                      counterText: '',
-                      isCollapsed: true,
-                      contentPadding: EdgeInsets.zero,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                    ),
-                    onChanged: (_) => onChanged(),
-                    onSubmitted: (_) => onSubmitted(),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: focusNode.requestFocus,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: tokens.spacing8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextField(
+                  key: fieldKey,
+                  controller: controller,
+                  focusNode: focusNode,
+                  maxLines: 1,
+                  maxLength: maxLength,
+                  textInputAction: TextInputAction.done,
+                  style: style,
+                  cursorColor: scheme.primary,
+                  decoration: InputDecoration(
+                    hintText: hint,
+                    hintStyle: hintStyle,
+                    counterText: '',
+                    isCollapsed: true,
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
                   ),
+                  onChanged: (_) => onChanged(),
+                  onSubmitted: (_) => onSubmitted(),
                 ),
               ),
             ),
