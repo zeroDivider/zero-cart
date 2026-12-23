@@ -5,7 +5,7 @@ Version 1 of the ZeroCart JSON backup. Decision record: ADR-0005. Data model: `d
 ## 1. File
 
 - UTF-8 JSON without BOM, one object. Suggested name `zero-cart-backup-YYYYMMDD-HHmm.json` (UTC clock). MIME type `application/json`. No device paths, no derived data.
-- Pretty-printed with two-space indent, LF line endings and a trailing newline, matching the example in section 2.
+- Pretty-printed with two-space indent, LF line endings and a trailing newline. Section 2 wraps long rows for reading; the file puts every key on its own line.
 - Maximum accepted size: 20 MB.
 - Key order and row order are stable so exports are diffable: collections sorted by `createdAt` then `id`; items by the exported `lists` order, then `position`, then `createdAt`, then `id`.
 - Export always writes `data.settings.themeMode`. A missing or unknown `theme_mode` row becomes `system`.

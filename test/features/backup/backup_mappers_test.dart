@@ -135,6 +135,110 @@ void main() {
     expect((data['settings']! as Map<String, Object?>)['themeMode'], 'dark');
   });
 
+  test('items on one list sort by position then createdAt then id', () {
+    final list = ShoppingList(
+      id: 'l-1',
+      storeId: 's-1',
+      name: 'Cart',
+      createdAt: DateTime.utc(2026, 11, 1),
+      updatedAt: DateTime.utc(2026, 11, 1),
+    );
+    ListItem item({
+      required String id,
+      required int position,
+      required DateTime createdAt,
+    }) {
+      return ListItem(
+        id: id,
+        listId: 'l-1',
+        title: id,
+        isPurchased: false,
+        position: position,
+        createdAt: createdAt,
+        updatedAt: createdAt,
+      );
+    }
+
+    final backup = buildBackupMap(
+      appVersion: '0.1.0',
+      exportedAt: DateTime.utc(2026, 11, 9, 12),
+      stores: const [],
+      lists: [list],
+      items: [
+        item(id: 'i-c', position: 2, createdAt: DateTime.utc(2026, 11, 1, 8)),
+        item(id: 'i-b', position: 1, createdAt: DateTime.utc(2026, 11, 1, 9)),
+        item(id: 'i-a', position: 1, createdAt: DateTime.utc(2026, 11, 1, 9)),
+        item(id: 'i-d', position: 1, createdAt: DateTime.utc(2026, 11, 1, 8)),
+      ],
+      inboxItems: const [],
+      wishlistItems: const [],
+      storedThemeMode: 'system',
+    );
+
+    final data = backup['data']! as Map<String, Object?>;
+    expect(
+      (data['items']! as List<Object?>).map(
+        (row) => (row! as Map<String, Object?>)['id'],
+      ),
+      ['i-d', 'i-a', 'i-b', 'i-c'],
+    );
+  });
+
+  test('inbox and wishlist sort by createdAt then id', () {
+    final backup = buildBackupMap(
+      appVersion: '0.1.0',
+      exportedAt: DateTime.utc(2026, 11, 9, 12),
+      stores: const [],
+      lists: const [],
+      items: const [],
+      inboxItems: [
+        InboxItem(
+          id: 'x-b',
+          title: 'Later inbox',
+          createdAt: DateTime.utc(2026, 11, 2),
+          updatedAt: DateTime.utc(2026, 11, 2),
+        ),
+        InboxItem(
+          id: 'x-a',
+          title: 'Earlier inbox',
+          createdAt: DateTime.utc(2026, 11, 1),
+          updatedAt: DateTime.utc(2026, 11, 1),
+        ),
+      ],
+      wishlistItems: [
+        WishlistItem(
+          id: 'w-b',
+          storeId: 's-1',
+          title: 'Later wish',
+          createdAt: DateTime.utc(2026, 11, 4),
+          updatedAt: DateTime.utc(2026, 11, 4),
+        ),
+        WishlistItem(
+          id: 'w-a',
+          storeId: 's-1',
+          title: 'Earlier wish',
+          createdAt: DateTime.utc(2026, 11, 3),
+          updatedAt: DateTime.utc(2026, 11, 3),
+        ),
+      ],
+      storedThemeMode: 'system',
+    );
+
+    final data = backup['data']! as Map<String, Object?>;
+    expect(
+      (data['inboxItems']! as List<Object?>).map(
+        (row) => (row! as Map<String, Object?>)['id'],
+      ),
+      ['x-a', 'x-b'],
+    );
+    expect(
+      (data['wishlistItems']! as List<Object?>).map(
+        (row) => (row! as Map<String, Object?>)['id'],
+      ),
+      ['w-a', 'w-b'],
+    );
+  });
+
   test('encodeBackupJson is pretty-printed with a trailing newline', () {
     final encoded = encodeBackupJson(<String, Object?>{
       'format': backupFormatId,
