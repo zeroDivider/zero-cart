@@ -1692,4 +1692,52 @@ void main() {
     expect(find.byKey(const Key('list_add_title')), findsNothing);
     await harness.dispose(tester);
   });
+
+  testWidgets('composer fields stay unfilled on the bluish control fill', (
+    tester,
+  ) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    final composer = find.byKey(const Key('list_add_composer'));
+    final scheme = Theme.of(tester.element(composer)).colorScheme;
+    final fill = tester.widget<DecoratedBox>(
+      find.descendant(of: composer, matching: find.byType(DecoratedBox)).first,
+    );
+    expect((fill.decoration as BoxDecoration).color, scheme.surfaceContainer);
+
+    for (final key in [
+      const Key('list_add_title'),
+      const Key('list_add_description'),
+    ]) {
+      final field = tester.widget<TextField>(find.byKey(key));
+      expect(field.decoration?.filled, isFalse);
+      expect(field.decoration?.focusedBorder, InputBorder.none);
+      expect(field.decoration?.enabledBorder, InputBorder.none);
+    }
+
+    await tester.tap(find.byKey(const Key('list_add_title')));
+    await tester.pump();
+    final focusedFill = tester.widget<DecoratedBox>(
+      find.descendant(of: composer, matching: find.byType(DecoratedBox)).first,
+    );
+    expect(
+      (focusedFill.decoration as BoxDecoration).color,
+      scheme.surfaceContainer,
+    );
+    expect(
+      tester
+          .widgetList<Material>(
+            find.descendant(of: composer, matching: find.byType(Material)),
+          )
+          .where((material) => material.color == scheme.surfaceContainerHigh),
+      isEmpty,
+    );
+    await harness.dispose(tester);
+  });
 }

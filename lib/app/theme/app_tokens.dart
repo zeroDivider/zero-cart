@@ -27,7 +27,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.addItemDetailsMinHeight,
     required this.addItemButtonSize,
     required this.addItemGap,
-    required this.addItemFocusRadius,
     required this.addItemDivider,
     required this.homeBoardGap,
     required this.homeBoardRightOffset,
@@ -72,7 +71,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
   final double addItemDetailsMinHeight;
   final double addItemButtonSize;
   final double addItemGap;
-  final double addItemFocusRadius;
   final double addItemDivider;
 
   /// Home board layout from design system 3.12 (minimum heights may grow).
@@ -144,7 +142,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
     addItemDetailsMinHeight: 40,
     addItemButtonSize: 48,
     addItemGap: 6,
-    addItemFocusRadius: 14,
     addItemDivider: 1,
     homeBoardGap: 12,
     homeBoardRightOffset: 26,
@@ -185,7 +182,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
     addItemDetailsMinHeight: 40,
     addItemButtonSize: 48,
     addItemGap: 6,
-    addItemFocusRadius: 14,
     addItemDivider: 1,
     homeBoardGap: 12,
     homeBoardRightOffset: 26,
@@ -240,7 +236,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
     double? addItemDetailsMinHeight,
     double? addItemButtonSize,
     double? addItemGap,
-    double? addItemFocusRadius,
     double? addItemDivider,
     double? homeBoardGap,
     double? homeBoardRightOffset,
@@ -282,7 +277,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
           addItemDetailsMinHeight ?? this.addItemDetailsMinHeight,
       addItemButtonSize: addItemButtonSize ?? this.addItemButtonSize,
       addItemGap: addItemGap ?? this.addItemGap,
-      addItemFocusRadius: addItemFocusRadius ?? this.addItemFocusRadius,
       addItemDivider: addItemDivider ?? this.addItemDivider,
       homeBoardGap: homeBoardGap ?? this.homeBoardGap,
       homeBoardRightOffset: homeBoardRightOffset ?? this.homeBoardRightOffset,
@@ -353,11 +347,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
         t,
       )!,
       addItemGap: lerpDouble(addItemGap, other.addItemGap, t)!,
-      addItemFocusRadius: lerpDouble(
-        addItemFocusRadius,
-        other.addItemFocusRadius,
-        t,
-      )!,
       addItemDivider: lerpDouble(addItemDivider, other.addItemDivider, t)!,
       homeBoardGap: lerpDouble(homeBoardGap, other.homeBoardGap, t)!,
       homeBoardRightOffset: lerpDouble(
