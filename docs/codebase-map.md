@@ -99,6 +99,8 @@ Store details: `StoreWishlistCard` then `StorePastTripsCard` (live counts; open 
 List screen (`/lists/:id`): Share (active) builds D-20 text via `formatShareText`, gates empty with `AppMessenger.info`, else `ShareService` with button origin; Finish opens `finish_list_sheet` when leftovers remain, else `finishListWithUndo` then navigates to the store via `AppRouter.goToStoreDetails` (same helper after manual archive — `go(stores)` + `push(store)` so back returns to Stores); Restore (archived) via `runWrite(restore)`. Read-only archived body already hides checkbox, handle, composer and edit.
 Add-item composer: `AddItemComposer` / `AddItemDock` in `lib/features/lists/ui/add_item_composer.dart`. Local state (two controllers, focus, submitting, inline `messageFor` error). Fields are unfilled with no outline so the control stays `surfaceContainer`. `addItemNotifierProvider` only holds the pending scroll id. Tokens: `AppTokens.addItem*`. Active lists dock the composer under the scrolling list; archived lists and archived stores show no dock.
 
+Test loop: `tool/test.sh` runs the suite once (no coverage) and saves failing files to `build/failed_tests.txt` via `tool/failed_tests.dart`; `tool/test.sh --failed` re-runs only those. Final gate stays `tool/check.sh`.
+
 ## Known gaps (from code, not the plan)
 
 - No backup/export/import Dart code (`ShareService` is ready for APP-021 file share; Settings has a Backup section placeholder for APP-023).
