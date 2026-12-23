@@ -31,7 +31,7 @@ Each requirement has acceptance criteria (AC) that become tests in `docs/testing
 
 **Items (IT)**
 
-- **IT-1 Add.** An inline row at the bottom of the list screen. AC: Enter adds the item, focus stays, the list scrolls to the new item; a detail toggle reveals the description field; whitespace-only titles are rejected.
+- **IT-1 Add.** A composer docked at the bottom of the screen with a second, always-visible details line; only the list above it scrolls. AC: Enter adds the item, focus stays, the list scrolls to the new item; whitespace-only titles are rejected.
 - **IT-2 Row layout.** Left checkbox, middle title with the optional description beneath in smaller secondary text and no reserved space when empty, right drag handle (active items only). Titles wrap and are never ellipsised; descriptions wrap to two lines.
 - **IT-3 Purchase.** The checkbox moves the item into the collapsible 'Purchased (n)' section, expanded by default, checked and subdued (muted colour plus strikethrough). Unchecking returns it to its original relative place (D-03). AC: check an item, reorder others, uncheck it, and it sits in the slot dictated by its stored position (ADR-0004).
 - **IT-4 Edit.** Tapping the content (not the checkbox or handle) opens an edit sheet: title, description, Save, Remove.
