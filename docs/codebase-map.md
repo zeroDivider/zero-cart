@@ -1,6 +1,6 @@
 # Codebase map
 
-Facts verified against the tree as of APP-020. Prefer this over recreating shared code.
+Facts verified against the tree as of APP-021. Prefer this over recreating shared code.
 
 ## Shared primitives
 
@@ -20,7 +20,7 @@ Facts verified against the tree as of APP-020. Prefer this over recreating share
 - `limits.dart` / `text_normalize.dart` — D-08 lengths; `normalizeTitle` / name / description helpers.
 - `ordering.dart` — `computeDenseReorder` (+ `StaleOrderException`).
 - `share_text.dart` — `formatShareText` (D-20 plain text; unpurchased only).
-- `share_service.dart` — `ShareService` / `PlatformShareService` / `shareServiceProvider` (wraps `share_plus`; fake in tests).
+- `share_service.dart` — `ShareService` / `PlatformShareService` / `shareServiceProvider` (wraps `share_plus` text and file share; fake in tests).
 - `url_launcher.dart` — `UrlLauncher` / `PlatformUrlLauncher` / `urlLauncherProvider` (external browser; fake in tests).
 - `repository_exceptions.dart` — sealed typed failures for `messageFor`.
 
@@ -47,6 +47,12 @@ Facts verified against the tree as of APP-020. Prefer this over recreating share
 
 ### `WishlistRepository` — `lib/features/wishlist/wishlist_repository.dart`
 - `watch` / `watchCount` / `add` / `update` / `remove` (snapshot) / `restore` — rejects archived store
+
+### Backup export — `lib/features/backup/`
+- `BackupService.buildBackup()` — one Drift read transaction over all six tables; hand-written maps in `backup_mappers.dart`
+- `exportToFile(sharePositionOrigin:)` — pretty JSON to temp `zero-cart-backup-YYYYMMDD-HHmm.json`, then `ShareService.shareFile`
+- `backupServiceProvider` injects DB, clock, share, `packageInfoProvider` version and `getTemporaryDirectory`
+- Fixture: `test/features/backup/fixtures/sample_backup.json`. Restore/UI are APP-022/023
 
 ### `SettingsRepository` — `lib/features/settings/settings_repository.dart`
 - `watchThemeMode` / `setThemeMode` — key `theme_mode` (`system`|`light`|`dark`); absent/unknown → system
@@ -75,7 +81,7 @@ Facts verified against the tree as of APP-020. Prefer this over recreating share
 ## Test helpers and fakes
 
 - `test/support/test_app.dart` — `pumpTestApp` / `TestAppHarness`: in-memory Drift, fixed clock/ids, bridged stream providers including `themeModeProvider` (FakeAsync caveat on Windows); `refresh*` / `refreshThemeMode` after writes.
-- `test/support/fake_share_service.dart` — records `shareText` calls; optional throw for failure paths.
+- `test/support/fake_share_service.dart` — records `shareText` and `shareFile` calls; optional throw for failure paths.
 - No Fake repository classes; repository tests use real memory DB. Platform edges: override clock/ids/share/url launcher.
 - `test/support/fake_url_launcher.dart` — records `openExternal`; optional throw for failure paths.
 - `test/guards/adr0007_scanner.dart` — static ADR-0007 source guards.
@@ -103,4 +109,4 @@ Test loop: `tool/test.sh` runs the suite once (no coverage) and saves failing fi
 
 ## Known gaps (from code, not the plan)
 
-- No backup/export/import Dart code (`ShareService` is ready for APP-021 file share; Settings has a Backup section placeholder for APP-023).
+- Backup restore/validation and Settings export/import UI are not built yet (APP-022/023). Settings still shows the Backup placeholder.
