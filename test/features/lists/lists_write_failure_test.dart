@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zero_cart/app/router.dart';
+import 'package:zero_cart/core/repository_exceptions.dart';
 import 'package:zero_cart/data/database.dart';
 import 'package:zero_cart/data/providers.dart';
 import 'package:zero_cart/features/lists/finish_list_result.dart';
@@ -113,7 +114,7 @@ class _ThrowingListsRepository extends ListsRepository {
     String? description,
   }) {
     if (throwOnAddItem) {
-      throw Exception('add item failed');
+      throw const ListArchivedException();
     }
     return super.addItem(
       listId: listId,
@@ -403,6 +404,7 @@ void main() {
     await pumpApp(tester, harness);
 
     await tester.enterText(find.byKey(const Key('list_add_title')), 'Milk');
+    await tester.enterText(find.byKey(const Key('list_add_description')), '2L');
     await pumpApp(tester, harness);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.runAsync(() async {
@@ -410,7 +412,11 @@ void main() {
     });
     await pumpApp(tester, harness);
 
-    expect(find.text(_genericError), findsOneWidget);
+    expect(
+      find.text('This list is archived. Restore it to edit.'),
+      findsOneWidget,
+    );
+    expect(find.text(_genericError), findsNothing);
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('list_add_title')))
@@ -418,10 +424,31 @@ void main() {
           .text,
       'Milk',
     );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_description')))
+          .controller!
+          .text,
+      '2L',
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_description')))
+          .focusNode!
+          .hasFocus,
+      isTrue,
+    );
     final items = await tester.runAsync(
       () => harness.db.select(harness.db.listItems).get(),
     );
     expect(items, isEmpty);
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), 'Milks');
+    await tester.pump();
+    expect(
+      find.text('This list is archived. Restore it to edit.'),
+      findsNothing,
+    );
     await harness.dispose(tester);
   });
 

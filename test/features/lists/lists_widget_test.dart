@@ -281,6 +281,7 @@ void main() {
       find.byKey(const Key('list_add_title')),
     );
     expect(addField.controller?.text, isEmpty);
+    expect(addField.focusNode?.hasFocus, isTrue);
 
     final items = await tester.runAsync(
       () => (harness.db.select(
@@ -304,10 +305,9 @@ void main() {
     await pumpApp(tester, harness);
     await _openList(tester, harness, store, list);
 
-    await tester.tap(find.byKey(const Key('list_add_details_toggle')));
-    await pumpApp(tester, harness);
     await tester.enterText(find.byKey(const Key('list_add_title')), 'Milk');
     await tester.enterText(find.byKey(const Key('list_add_description')), '2L');
+    await tester.showKeyboard(find.byKey(const Key('list_add_description')));
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpApp(tester, harness);
 
@@ -586,6 +586,7 @@ void main() {
     expect(find.byType(ListScreen), findsOneWidget);
     expect(find.text('Weekend'), findsOneWidget);
     expect(find.byKey(const Key('list_add_title')), findsNothing);
+    expect(find.byKey(const Key('list_add_composer')), findsNothing);
     expect(find.byKey(const Key('item_checkbox_milk')), findsNothing);
     expect(find.byKey(const Key('item_handle_milk')), findsNothing);
     expect(find.byKey(const Key('list_menu')), findsNothing);
@@ -1259,6 +1260,410 @@ void main() {
     expect(find.byKey(const Key('list_details_restore')), findsNothing);
     expect(find.byKey(const Key('list_finish')), findsOneWidget);
     expect(find.byKey(const Key('list_add_title')), findsOneWidget);
+    await harness.dispose(tester);
+  });
+
+  testWidgets('empty or whitespace name keeps add disabled and adds nothing', (
+    tester,
+  ) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    final button = find.byKey(const Key('list_add_button'));
+    expect(
+      tester
+          .widget<InkWell>(
+            find.descendant(of: button, matching: find.byType(InkWell)),
+          )
+          .onTap,
+      isNull,
+    );
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), '   ');
+    await tester.pump();
+    expect(
+      tester
+          .widget<InkWell>(
+            find.descendant(of: button, matching: find.byType(InkWell)),
+          )
+          .onTap,
+      isNull,
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await pumpApp(tester, harness);
+
+    final items = await tester.runAsync(
+      () => harness.db.select(harness.db.listItems).get(),
+    );
+    expect(items, isEmpty);
+    expect(find.byKey(const Key('list_add_error')), findsNothing);
+    await harness.dispose(tester);
+  });
+
+  testWidgets('add button inserts one item with a null description', (
+    tester,
+  ) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), 'Milk');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('list_add_button')));
+    await pumpApp(tester, harness);
+
+    final items = await tester.runAsync(
+      () => (harness.db.select(
+        harness.db.listItems,
+      )..where((t) => t.listId.equals(list.id))).get(),
+    );
+    expect(items, hasLength(1));
+    expect(items!.single.title, 'Milk');
+    expect(items.single.description, isNull);
+    await harness.dispose(tester);
+  });
+
+  testWidgets('adding with details does not leave details on the next item', (
+    tester,
+  ) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), 'Milk');
+    await tester.enterText(find.byKey(const Key('list_add_description')), '2L');
+    await tester.tap(find.byKey(const Key('list_add_button')));
+    await pumpApp(tester, harness);
+
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_description')))
+          .controller!
+          .text,
+      isEmpty,
+    );
+    expect(find.byKey(const Key('list_add_details_toggle')), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), 'Bread');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('list_add_button')));
+    await pumpApp(tester, harness);
+
+    final items = await tester.runAsync(
+      () =>
+          (harness.db.select(harness.db.listItems)
+                ..where((t) => t.listId.equals(list.id))
+                ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+              .get(),
+    );
+    expect(items, hasLength(2));
+    expect(items![0].description, '2L');
+    expect(items[1].title, 'Bread');
+    expect(items[1].description, isNull);
+    await harness.dispose(tester);
+  });
+
+  testWidgets('successful add clears fields, focuses name, shows the item', (
+    tester,
+  ) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await tester.runAsync(() async {
+      for (var i = 1; i <= 20; i++) {
+        await _insertItem(
+          harness.db,
+          id: 'item-$i',
+          listId: list.id,
+          title: 'Item $i',
+          purchased: false,
+          position: i,
+        );
+      }
+    });
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), 'Newest');
+    await tester.enterText(
+      find.byKey(const Key('list_add_description')),
+      'note',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('list_add_button')));
+    await pumpApp(tester, harness);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_title')))
+          .controller!
+          .text,
+      isEmpty,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_description')))
+          .controller!
+          .text,
+      isEmpty,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_title')))
+          .focusNode!
+          .hasFocus,
+      isTrue,
+    );
+
+    final itemRect = tester.getRect(find.text('Newest'));
+    final composerRect = tester.getRect(
+      find.byKey(const Key('list_add_composer')),
+    );
+    expect(itemRect.bottom, lessThanOrEqualTo(composerRect.top + 1));
+    expect(itemRect.top, greaterThanOrEqualTo(0));
+    await harness.dispose(tester);
+  });
+
+  testWidgets('name and details reject input past 50 and 70 characters', (
+    tester,
+  ) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), 'a' * 51);
+    await tester.enterText(
+      find.byKey(const Key('list_add_description')),
+      'b' * 71,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_title')))
+          .controller!
+          .text
+          .length,
+      50,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_description')))
+          .controller!
+          .text
+          .length,
+      70,
+    );
+    await harness.dispose(tester);
+  });
+
+  testWidgets('double tap on add creates exactly one item', (tester) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), 'Milk');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('list_add_button')));
+    await tester.tap(find.byKey(const Key('list_add_button')));
+    await pumpApp(tester, harness);
+
+    final items = await tester.runAsync(
+      () => harness.db.select(harness.db.listItems).get(),
+    );
+    expect(items, hasLength(1));
+    await harness.dispose(tester);
+  });
+
+  testWidgets('draft text survives ticking an item', (tester) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await tester.runAsync(() async {
+      await _insertItem(
+        harness.db,
+        id: 'milk',
+        listId: list.id,
+        title: 'Milk',
+        purchased: false,
+        position: 1,
+      );
+    });
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), 'Bread');
+    await tester.enterText(
+      find.byKey(const Key('list_add_description')),
+      'loaf',
+    );
+    await tester.tap(find.byKey(const Key('item_checkbox_milk')));
+    await pumpApp(tester, harness);
+
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_title')))
+          .controller!
+          .text,
+      'Bread',
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('list_add_description')))
+          .controller!
+          .text,
+      'loaf',
+    );
+    await harness.dispose(tester);
+  });
+
+  testWidgets('composer grows at text scale 2 and stays fully visible', (
+    tester,
+  ) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    final composer = tester.getRect(find.byKey(const Key('list_add_composer')));
+    final viewHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(composer.top, greaterThanOrEqualTo(0));
+    expect(composer.bottom, lessThanOrEqualTo(viewHeight));
+    expect(find.byKey(const Key('list_add_title')), findsOneWidget);
+    expect(find.byKey(const Key('list_add_description')), findsOneWidget);
+    await harness.dispose(tester);
+  });
+
+  testWidgets('scrolling a long list does not move the docked composer', (
+    tester,
+  ) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await tester.runAsync(() async {
+      for (var i = 1; i <= 40; i++) {
+        await _insertItem(
+          harness.db,
+          id: 'item-$i',
+          listId: list.id,
+          title: 'Item $i',
+          purchased: false,
+          position: i,
+        );
+      }
+    });
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    final before = tester.getRect(find.byKey(const Key('list_add_composer')));
+    await tester.drag(
+      find.byKey(const Key('list_items_scroll')),
+      const Offset(0, -600),
+    );
+    await tester.pumpAndSettle();
+    final after = tester.getRect(find.byKey(const Key('list_add_composer')));
+    expect(after, before);
+
+    await tester.scrollUntilVisible(
+      find.text('Item 40'),
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('list_items_scroll')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final last = tester.getRect(find.text('Item 40'));
+    final dock = tester.getRect(find.byKey(const Key('list_add_dock')));
+    expect(last.bottom, lessThanOrEqualTo(dock.top + 1));
+    await harness.dispose(tester);
+  });
+
+  testWidgets('composer stays above a simulated keyboard', (tester) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pump();
+
+    final composer = tester.getRect(find.byKey(const Key('list_add_composer')));
+    final viewHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(composer.bottom, lessThanOrEqualTo(viewHeight - 300 + 0.5));
+    expect(composer.top, greaterThanOrEqualTo(0));
+    expect(composer.height, greaterThan(0));
+    await harness.dispose(tester);
+  });
+
+  testWidgets('archived store list hides the composer', (tester) async {
+    const listId = 'archived-store-list';
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(
+        initialLocation: AppRoutes.listDetailsLocation(listId),
+      ),
+    );
+    await tester.runAsync(() async {
+      final store = await _stores(harness)
+          .create(name: 'Lidl', colorKey: 'lime');
+      await harness.db
+          .into(harness.db.shoppingLists)
+          .insert(
+            ShoppingListsCompanion.insert(
+              id: listId,
+              storeId: store.id,
+              name: 'Weekend',
+              createdAt: DateTime.utc(2026, 1, 1, 13),
+              updatedAt: DateTime.utc(2026, 1, 1, 13),
+            ),
+          );
+      await _stores(harness).archive(store.id);
+    });
+    await pumpApp(tester, harness);
+
+    expect(find.byType(ListScreen), findsOneWidget);
+    expect(find.byKey(const Key('list_add_composer')), findsNothing);
+    expect(find.byKey(const Key('list_add_title')), findsNothing);
     await harness.dispose(tester);
   });
 }
