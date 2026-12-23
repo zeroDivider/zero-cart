@@ -1305,6 +1305,31 @@ void main() {
     await harness.dispose(tester);
   });
 
+  testWidgets('composer fields and add button expose semantic labels', (
+    tester,
+  ) async {
+    final harness = await pumpTestApp(
+      tester,
+      router: AppRouter.create(initialLocation: AppRoutes.stores),
+    );
+    final (store, list) = await _seedList(tester, harness);
+    await pumpApp(tester, harness);
+    await _openList(tester, harness, store, list);
+
+    expect(find.bySemanticsLabel('Item name'), findsOneWidget);
+    expect(find.bySemanticsLabel('Details (optional)'), findsOneWidget);
+    final add = tester.getSemantics(find.bySemanticsLabel('Add item'));
+    expect(add.hasFlag(SemanticsFlag.isButton), isTrue);
+    expect(add.hasFlag(SemanticsFlag.hasEnabledState), isTrue);
+    expect(add.hasFlag(SemanticsFlag.isEnabled), isFalse);
+
+    await tester.enterText(find.byKey(const Key('list_add_title')), 'Milk');
+    await tester.pump();
+    final enabled = tester.getSemantics(find.bySemanticsLabel('Add item'));
+    expect(enabled.hasFlag(SemanticsFlag.isEnabled), isTrue);
+    await harness.dispose(tester);
+  });
+
   testWidgets('add button inserts one item with a null description', (
     tester,
   ) async {

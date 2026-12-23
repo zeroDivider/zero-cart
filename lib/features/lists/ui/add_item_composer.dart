@@ -291,11 +291,9 @@ class _ComposerRow extends StatelessWidget {
     final tokens = Theme.of(context).extension<AppTokens>()!;
     final scheme = Theme.of(context).colorScheme;
     final focused = focusNode.hasFocus;
-    return Semantics(
-      label: semanticsLabel,
-      textField: true,
-      value: controller.text,
-      child: ExcludeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        label: semanticsLabel,
         child: Material(
           color: focused ? scheme.surfaceContainerHigh : Colors.transparent,
           borderRadius: borderRadius,
@@ -358,11 +356,11 @@ class _AddButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<AppTokens>()!;
     final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: label,
-      child: ExcludeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: label,
         child: SizedBox(
           key: const Key('list_add_button'),
           width: tokens.addItemButtonSize,
@@ -374,9 +372,11 @@ class _AddButton extends StatelessWidget {
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: enabled ? onPressed : null,
-              child: Icon(
-                Icons.add_rounded,
-                color: enabled ? scheme.onPrimary : scheme.onSurfaceVariant,
+              child: ExcludeSemantics(
+                child: Icon(
+                  Icons.add_rounded,
+                  color: enabled ? scheme.onPrimary : scheme.onSurfaceVariant,
+                ),
               ),
             ),
           ),
