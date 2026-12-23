@@ -1,0 +1,122 @@
+{
+  "format": "zero-cart-backup",
+  "schemaVersion": 1,
+  "appVersion": "0.1.0",
+  "exportedAt": "2026-11-09T12:00:00.000Z",
+  "data": {
+    "settings": {
+      "themeMode": "dark"
+    },
+    "stores": [
+      {
+        "id": "s-2",
+        "name": "Bakery",
+        "colorKey": "grape",
+        "address": null,
+        "note": "Closed Mondays",
+        "archivedAt": "2026-11-05T10:00:00.000Z",
+        "createdAt": "2026-11-01T07:00:00.000Z",
+        "updatedAt": "2026-11-05T10:00:00.000Z"
+      },
+      {
+        "id": "s-1",
+        "name": "Lidl",
+        "colorKey": "lime",
+        "address": "Main Street 12",
+        "note": null,
+        "archivedAt": null,
+        "createdAt": "2026-11-01T08:00:00.000Z",
+        "updatedAt": "2026-11-01T08:00:00.000Z"
+      }
+    ],
+    "lists": [
+      {
+        "id": "l-4",
+        "storeId": "s-2",
+        "name": "Old bakery list",
+        "archivedAt": "2026-11-05T09:00:00.000Z",
+        "archiveReason": "manual",
+        "createdAt": "2026-11-01T07:30:00.000Z",
+        "updatedAt": "2026-11-05T09:00:00.000Z"
+      },
+      {
+        "id": "l-1",
+        "storeId": "s-1",
+        "name": "Morning run",
+        "archivedAt": null,
+        "archiveReason": null,
+        "createdAt": "2026-11-01T08:05:00.000Z",
+        "updatedAt": "2026-11-01T08:05:00.000Z"
+      },
+      {
+        "id": "l-2",
+        "storeId": "s-1",
+        "name": "Weekend groceries",
+        "archivedAt": null,
+        "archiveReason": null,
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-02T09:00:00.000Z"
+      },
+      {
+        "id": "l-3",
+        "storeId": "s-1",
+        "name": "Archived trip",
+        "archivedAt": "2026-11-04T18:00:00.000Z",
+        "archiveReason": "finished",
+        "createdAt": "2026-11-03T08:00:00.000Z",
+        "updatedAt": "2026-11-04T18:00:00.000Z"
+      }
+    ],
+    "items": [
+      {
+        "id": "i-1",
+        "listId": "l-1",
+        "title": "Milk",
+        "description": "2L, lactose-free",
+        "isPurchased": false,
+        "position": 1,
+        "createdAt": "2026-11-01T08:06:00.000Z",
+        "updatedAt": "2026-11-01T08:06:00.000Z"
+      },
+      {
+        "id": "i-2",
+        "listId": "l-2",
+        "title": "Bread",
+        "description": null,
+        "isPurchased": true,
+        "position": 1,
+        "createdAt": "2026-11-01T09:10:00.000Z",
+        "updatedAt": "2026-11-02T09:00:00.000Z"
+      },
+      {
+        "id": "i-3",
+        "listId": "l-3",
+        "title": "Butter",
+        "description": null,
+        "isPurchased": true,
+        "position": 1,
+        "createdAt": "2026-11-03T08:10:00.000Z",
+        "updatedAt": "2026-11-04T18:00:00.000Z"
+      }
+    ],
+    "inboxItems": [
+      {
+        "id": "x-1",
+        "title": "Dishwasher tablets",
+        "description": null,
+        "createdAt": "2026-11-03T18:00:00.000Z",
+        "updatedAt": "2026-11-03T18:00:00.000Z"
+      }
+    ],
+    "wishlistItems": [
+      {
+        "id": "w-1",
+        "storeId": "s-2",
+        "title": "Electric toothbrush heads",
+        "description": null,
+        "createdAt": "2026-11-04T10:00:00.000Z",
+        "updatedAt": "2026-11-04T10:00:00.000Z"
+      }
+    ]
+  }
+}
