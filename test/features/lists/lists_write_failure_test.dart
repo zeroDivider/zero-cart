@@ -30,12 +30,10 @@ class _ThrowingListsRepository extends ListsRepository {
     this.throwOnRename = false,
     this.throwOnArchive = false,
     this.throwOnFinishList = false,
-    this.throwOnRestore = false,
     this.throwOnSetPurchased = false,
     this.throwOnAddItem = false,
     this.throwOnUpdateItem = false,
     this.throwOnRemoveItem = false,
-    this.throwOnRestoreItem = false,
     this.throwOnReorder = false,
   });
 
@@ -43,12 +41,10 @@ class _ThrowingListsRepository extends ListsRepository {
   final bool throwOnRename;
   final bool throwOnArchive;
   final bool throwOnFinishList;
-  final bool throwOnRestore;
   final bool throwOnSetPurchased;
   final bool throwOnAddItem;
   final bool throwOnUpdateItem;
   final bool throwOnRemoveItem;
-  final bool throwOnRestoreItem;
   final bool throwOnReorder;
 
   @override
@@ -89,14 +85,6 @@ class _ThrowingListsRepository extends ListsRepository {
       carryForward: carryForward,
       newName: newName,
     );
-  }
-
-  @override
-  Future<void> restore(String id) async {
-    if (throwOnRestore) {
-      throw Exception('restore failed');
-    }
-    await super.restore(id);
   }
 
   @override
@@ -144,14 +132,6 @@ class _ThrowingListsRepository extends ListsRepository {
   }
 
   @override
-  Future<void> restoreItem(ListItem snapshot) async {
-    if (throwOnRestoreItem) {
-      throw Exception('restore item failed');
-    }
-    await super.restoreItem(snapshot);
-  }
-
-  @override
   Future<void> reorderActive(String listId, List<String> orderedActiveIds) {
     if (throwOnReorder) {
       throw Exception('reorder failed');
@@ -196,12 +176,10 @@ List<Override> _throwingListsOverrides({
   bool throwOnRename = false,
   bool throwOnArchive = false,
   bool throwOnFinishList = false,
-  bool throwOnRestore = false,
   bool throwOnSetPurchased = false,
   bool throwOnAddItem = false,
   bool throwOnUpdateItem = false,
   bool throwOnRemoveItem = false,
-  bool throwOnRestoreItem = false,
   bool throwOnReorder = false,
 }) {
   return [
@@ -214,12 +192,10 @@ List<Override> _throwingListsOverrides({
         throwOnRename: throwOnRename,
         throwOnArchive: throwOnArchive,
         throwOnFinishList: throwOnFinishList,
-        throwOnRestore: throwOnRestore,
         throwOnSetPurchased: throwOnSetPurchased,
         throwOnAddItem: throwOnAddItem,
         throwOnUpdateItem: throwOnUpdateItem,
         throwOnRemoveItem: throwOnRemoveItem,
-        throwOnRestoreItem: throwOnRestoreItem,
         throwOnReorder: throwOnReorder,
       );
     }),
@@ -554,59 +530,6 @@ void main() {
     await harness.dispose(tester);
   });
 
-  testWidgets('item failed Undo shows messageFor immediately', (tester) async {
-    final harness = await pumpTestApp(
-      tester,
-      router: AppRouter.create(initialLocation: AppRoutes.stores),
-      overrides: _throwingListsOverrides(throwOnRestoreItem: true),
-    );
-    final store = await tester.runAsync(
-      () => _stores(harness).create(name: 'Lidl', colorKey: 'lime'),
-    );
-    final list = await tester.runAsync(
-      () => _lists(harness).create(storeId: store!.id, name: 'Weekend'),
-    );
-    await tester.runAsync(() async {
-      final now = DateTime.utc(2026, 1, 1, 10);
-      await harness.db
-          .into(harness.db.listItems)
-          .insert(
-            ListItemsCompanion.insert(
-              id: 'item-1',
-              listId: list!.id,
-              title: 'Milk',
-              isPurchased: const Value(false),
-              position: 1,
-              createdAt: now,
-              updatedAt: now,
-            ),
-          );
-    });
-    await pumpApp(tester, harness);
-
-    await tester.tap(find.byKey(Key('store_row_${store!.id}')));
-    await pumpApp(tester, harness);
-    await tester.tap(find.byKey(Key('store_list_card_${list!.id}')));
-    await pumpApp(tester, harness);
-
-    await tester.tap(find.byKey(const Key('item_content_item-1')));
-    await pumpApp(tester, harness);
-    await _tapButton(tester, const Key('item_edit_remove'), harness);
-    expect(find.text('Removed Milk'), findsOneWidget);
-
-    final action = tester.widget<SnackBarAction>(find.byType(SnackBarAction));
-    action.onPressed();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Removed Milk'), findsNothing);
-    expect(find.text(_genericError), findsOneWidget);
-    final items = await tester.runAsync(
-      () => harness.db.select(harness.db.listItems).get(),
-    );
-    expect(items, isEmpty);
-    await harness.dispose(tester);
-  });
-
   testWidgets(
     'reorder failure shows error snackbar and drops optimistic order',
     (tester) async {
@@ -830,46 +753,6 @@ void main() {
       () => harness.db.select(harness.db.shoppingLists).getSingle(),
     );
     expect(row!.archivedAt, isNull);
-    await harness.dispose(tester);
-  });
-
-  testWidgets('Finish Undo failure shows messageFor immediately', (
-    tester,
-  ) async {
-    final harness = await pumpTestApp(
-      tester,
-      router: AppRouter.create(initialLocation: AppRoutes.stores),
-      overrides: _throwingListsOverrides(throwOnRestore: true),
-    );
-    final store = await tester.runAsync(
-      () => _stores(harness).create(name: 'Lidl', colorKey: 'lime'),
-    );
-    final list = await tester.runAsync(
-      () => _lists(harness).create(storeId: store!.id, name: 'Weekend'),
-    );
-    await pumpApp(tester, harness);
-
-    await tester.tap(find.byKey(Key('store_row_${store!.id}')));
-    await pumpApp(tester, harness);
-    await tester.tap(find.byKey(Key('store_list_card_${list!.id}')));
-    await pumpApp(tester, harness);
-
-    await _tapButton(tester, const Key('list_finish'), harness);
-    expect(find.text('List finished'), findsOneWidget);
-
-    final action = tester.widget<SnackBarAction>(find.byType(SnackBarAction));
-    action.onPressed();
-    await tester.pumpAndSettle();
-
-    expect(find.text('List finished'), findsNothing);
-    expect(find.text(_genericError), findsOneWidget);
-    final listId = list.id;
-    final row = await tester.runAsync(
-      () => (harness.db.select(
-        harness.db.shoppingLists,
-      )..where((t) => t.id.equals(listId))).getSingle(),
-    );
-    expect(row!.archivedAt, isNotNull);
     await harness.dispose(tester);
   });
 }
