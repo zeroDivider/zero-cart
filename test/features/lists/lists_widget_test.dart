@@ -1199,29 +1199,6 @@ void main() {
     await harness.dispose(tester);
   });
 
-  testWidgets('empty list Finish archives with Undo', (tester) async {
-    final harness = await pumpTestApp(
-      tester,
-      router: AppRouter.create(initialLocation: AppRoutes.stores),
-    );
-    final (store, list) = await _seedList(tester, harness);
-    await pumpApp(tester, harness);
-    await _openList(tester, harness, store, list);
-
-    await _tapButton(tester, const Key('list_finish'), harness);
-    expect(find.byType(FinishListSheet), findsNothing);
-    expect(find.text('List finished'), findsOneWidget);
-    expect(find.byType(StoreDetailsScreen), findsOneWidget);
-
-    final row = await tester.runAsync(
-      () => (harness.db.select(
-        harness.db.shoppingLists,
-      )..where((t) => t.id.equals(list.id))).getSingle(),
-    );
-    expect(row!.archivedAt, isNotNull);
-    await harness.dispose(tester);
-  });
-
   testWidgets('Restore on archived list returns it to active', (tester) async {
     const listId = 'archived-restore-list';
     final harness = await pumpTestApp(

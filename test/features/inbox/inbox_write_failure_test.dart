@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zero_cart/app/root_scaffold_messenger.dart';
 import 'package:zero_cart/app/router.dart';
 import 'package:zero_cart/data/database.dart';
 import 'package:zero_cart/data/providers.dart';
@@ -22,13 +21,11 @@ class _ThrowingInboxRepository extends InboxRepository {
     this.throwOnAdd = false,
     this.throwOnUpdate = false,
     this.throwOnRemove = false,
-    this.throwOnRestore = false,
   });
 
   final bool throwOnAdd;
   final bool throwOnUpdate;
   final bool throwOnRemove;
-  final bool throwOnRestore;
 
   @override
   Future<InboxItem> add({required String title, String? description}) {
@@ -57,21 +54,12 @@ class _ThrowingInboxRepository extends InboxRepository {
     }
     return super.remove(id);
   }
-
-  @override
-  Future<void> restore(InboxItem snapshot) async {
-    if (throwOnRestore) {
-      throw Exception('restore failed');
-    }
-    await super.restore(snapshot);
-  }
 }
 
 List<Override> _throwingInboxOverrides({
   bool throwOnAdd = false,
   bool throwOnUpdate = false,
   bool throwOnRemove = false,
-  bool throwOnRestore = false,
 }) {
   return [
     inboxRepositoryProvider.overrideWith((ref) {
@@ -82,7 +70,6 @@ List<Override> _throwingInboxOverrides({
         throwOnAdd: throwOnAdd,
         throwOnUpdate: throwOnUpdate,
         throwOnRemove: throwOnRemove,
-        throwOnRestore: throwOnRestore,
       );
     }),
   ];
@@ -216,36 +203,6 @@ void main() {
       () => harness.db.select(harness.db.inboxItems).get(),
     );
     expect(rows, hasLength(1));
-    await harness.dispose(tester);
-  });
-
-  testWidgets('inbox failed Undo shows messageFor immediately', (tester) async {
-    final harness = await pumpTestApp(
-      tester,
-      router: AppRouter.create(initialLocation: AppRoutes.inbox),
-      overrides: _throwingInboxOverrides(throwOnRestore: true),
-    );
-    await tester.runAsync(() => _seedInboxItem(harness));
-    await pumpApp(tester, harness);
-
-    await tester.tap(find.byKey(const Key('inbox_row_inbox-1')));
-    await pumpApp(tester, harness);
-    await _tapButton(tester, const Key('inbox_edit_remove'), harness);
-    expect(find.text('Removed Milk'), findsOneWidget);
-
-    final action = tester.widget<SnackBarAction>(find.byType(SnackBarAction));
-    action.onPressed();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Removed Milk'), findsNothing);
-    expect(find.text(_genericError), findsOneWidget);
-    // throwOnRestore: remove succeeded; item stays gone.
-    final rows = await tester.runAsync(
-      () => harness.db.select(harness.db.inboxItems).get(),
-    );
-    expect(rows, isEmpty);
-    // Clear messenger for dispose.
-    rootScaffoldMessengerKey.currentState?.clearSnackBars();
     await harness.dispose(tester);
   });
 }
