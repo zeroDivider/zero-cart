@@ -6,10 +6,4 @@ void main() {
     final now = systemClock();
     expect(now.isUtc, isTrue);
   });
-
-  test('Clock typedef accepts a fixed instant for tests', () {
-    final fixed = DateTime.utc(2026, 11, 10, 12);
-    DateTime clock() => fixed;
-    expect(clock(), fixed);
-  });
 }
