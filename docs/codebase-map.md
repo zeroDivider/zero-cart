@@ -1,6 +1,6 @@
 # Codebase map
 
-Facts verified against the tree as of APP-021. Prefer this over recreating shared code.
+Facts verified against the tree as of APP-022. Prefer this over recreating shared code.
 
 ## Shared primitives
 
@@ -48,11 +48,13 @@ Facts verified against the tree as of APP-021. Prefer this over recreating share
 ### `WishlistRepository` — `lib/features/wishlist/wishlist_repository.dart`
 - `watch` / `watchCount` / `add` / `update` / `remove` (snapshot) / `restore` — rejects archived store
 
-### Backup export — `lib/features/backup/`
+### Backup — `lib/features/backup/`
 - `BackupService.buildBackup()` — one Drift read transaction over all six tables; hand-written maps in `backup_mappers.dart`
 - `exportToFile(sharePositionOrigin:)` — pretty JSON to temp `zero-cart-backup-YYYYMMDD-HHmm.json`, then `ShareService.shareFile`
+- `BackupValidator.validate(bytes)` — pure; 20 MiB, UTF-8 JSON, format, version + empty `backupUpgraders` chain, field rules; throws sealed `BackupError` (`backup_error.dart`)
+- `BackupService.restore(snapshot)` — one TX: delete children first, insert parents first, write `theme_mode`, verify counts; rollback on any exception
 - `backupServiceProvider` injects DB, clock, share, `packageInfoProvider` version and `getTemporaryDirectory`
-- Fixture: `test/features/backup/fixtures/sample_backup.json`. Restore/UI are APP-022/023
+- Fixture: `test/features/backup/fixtures/sample_backup.json`. Settings import/export UI is APP-023
 
 ### `SettingsRepository` — `lib/features/settings/settings_repository.dart`
 - `watchThemeMode` / `setThemeMode` — key `theme_mode` (`system`|`light`|`dark`); absent/unknown → system
@@ -109,4 +111,4 @@ Test loop: `tool/test.sh` runs the suite once (no coverage) and saves failing fi
 
 ## Known gaps (from code, not the plan)
 
-- Backup restore/validation and Settings export/import UI are not built yet (APP-022/023). Settings still shows the Backup placeholder.
+- Settings export/import UI is not built yet (APP-023). Settings still shows the Backup placeholder.
