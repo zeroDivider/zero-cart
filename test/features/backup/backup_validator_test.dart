@@ -252,6 +252,95 @@ void main() {
     );
   });
 
+  test('missing data collections are invalid', () {
+    final root = _fixtureMap();
+    (root['data']! as Map<String, dynamic>).remove('stores');
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(
+        isA<BackupInvalidError>().having((e) => e.path, 'path', 'data.stores'),
+      ),
+    );
+  });
+
+  test('empty or overlong id is invalid', () {
+    final root = _fixtureMap();
+    final stores =
+        (root['data']! as Map<String, dynamic>)['stores']! as List<dynamic>;
+    (stores.first as Map<String, dynamic>)['id'] = 'x' * 65;
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(isA<BackupInvalidError>()),
+    );
+  });
+
+  test('list with unknown store is invalid', () {
+    final root = _fixtureMap();
+    final lists =
+        (root['data']! as Map<String, dynamic>)['lists']! as List<dynamic>;
+    (lists.first as Map<String, dynamic>)['storeId'] = 'missing-store';
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(isA<BackupInvalidError>()),
+    );
+  });
+
+  test('wishlist item with unknown store is invalid', () {
+    final root = _fixtureMap();
+    final items =
+        (root['data']! as Map<String, dynamic>)['wishlistItems']!
+            as List<dynamic>;
+    (items.first as Map<String, dynamic>)['storeId'] = 'missing-store';
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(isA<BackupInvalidError>()),
+    );
+  });
+
+  test('over-length inbox title is invalid', () {
+    final root = _fixtureMap();
+    final items =
+        (root['data']! as Map<String, dynamic>)['inboxItems']! as List<dynamic>;
+    (items.first as Map<String, dynamic>)['title'] = 'x' * 51;
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(isA<BackupInvalidError>()),
+    );
+  });
+
+  test('empty description is invalid', () {
+    final root = _fixtureMap();
+    final items =
+        (root['data']! as Map<String, dynamic>)['items']! as List<dynamic>;
+    (items.first as Map<String, dynamic>)['description'] = '';
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(isA<BackupInvalidError>()),
+    );
+  });
+
+  test('non-boolean isPurchased is invalid', () {
+    final root = _fixtureMap();
+    final items =
+        (root['data']! as Map<String, dynamic>)['items']! as List<dynamic>;
+    (items.first as Map<String, dynamic>)['isPurchased'] = 1;
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(isA<BackupInvalidError>()),
+    );
+  });
+
+  test('unparseable timestamp is invalid', () {
+    final root = _fixtureMap();
+    final stores =
+        (root['data']! as Map<String, dynamic>)['stores']! as List<dynamic>;
+    (stores.first as Map<String, dynamic>)['createdAt'] = 'yesterday';
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(isA<BackupInvalidError>()),
+    );
+  });
+
   test('position below 1 is invalid', () {
     final root = _fixtureMap();
     final items =
