@@ -6,7 +6,7 @@ Version 1 of the ZeroCart JSON backup. Decision record: ADR-0005. Data model: `d
 
 - UTF-8 JSON without BOM, one object. Suggested name `zero-cart-backup-YYYYMMDD-HHmm.json` (UTC clock). MIME type `application/json`. No device paths, no derived data.
 - Pretty-printed with two-space indent, LF line endings and a trailing newline. Section 2 wraps long rows for reading; the file puts every key on its own line.
-- Maximum accepted size: 20 MB.
+- Maximum accepted size: 20 MB (20 × 1024 × 1024 bytes). A UTF-8 BOM is rejected.
 - Key order and row order are stable so exports are diffable: collections sorted by `createdAt` then `id`; items by the exported `lists` order, then `position`, then `createdAt`, then `id`.
 - Export always writes `data.settings.themeMode`. A missing or unknown `theme_mode` row becomes `system`.
 
@@ -52,10 +52,10 @@ All keys are always present; absent values are explicit `null`. Timestamps are I
 | Top level | `format` equals `zero-cart-backup`; `schemaVersion` is an integer; `data` is an object containing the five collections as arrays |
 | Ids | non-empty string, at most 64 characters, unique within their collection |
 | Store | `name` trimmed length 1 to 40; `colorKey` one of tomato, tangerine, lemon, lime, teal, sky, grape, bubblegum; `address` and `note` string or null |
-| List | `storeId` references an existing store; `name` 1 to 60; `archiveReason` is `manual`, `finished` or null; `archivedAt` and `archiveReason` are both null or both set |
-| Item | `listId` references an existing list; `title` 1 to 50; `description` null or 1 to 70; `isPurchased` boolean; `position` integer at least 1 |
-| Inbox item | `title` 1 to 50; `description` null or 1 to 70 |
-| Wishlist item | `storeId` references an existing store; `title` 1 to 50; `description` null or 1 to 70 |
+| List | `storeId` references an existing store; `name` trimmed length 1 to 60; `archiveReason` is `manual`, `finished` or null; `archivedAt` and `archiveReason` are both null or both set |
+| Item | `listId` references an existing list; `title` trimmed length 1 to 50; `description` null or 1 to 70; `isPurchased` boolean; `position` integer at least 1 |
+| Inbox item | `title` trimmed length 1 to 50; `description` null or 1 to 70 |
+| Wishlist item | `storeId` references an existing store; `title` trimmed length 1 to 50; `description` null or 1 to 70 |
 | Settings | `themeMode` is `system`, `light` or `dark`; a missing `settings` object means defaults |
 | Timestamps | parse as ISO-8601; `updatedAt` is not required to follow `createdAt` |
 | Extra fields | unknown extra fields inside rows are ignored for the same `schemaVersion` |
@@ -72,10 +72,10 @@ All keys are always present; absent values are explicit `null`. Timestamps are I
 | Error | When | User-facing message idea |
 |---|---|---|
 | `tooLarge` | file over 20 MB | 'This file is too large to be a ZeroCart backup' |
-| `notJson` / `corrupt` | not UTF-8, not JSON, or truncated | 'This file is damaged or is not a backup' |
+| `corrupt` (`notJson` / `corrupt`) | not UTF-8, UTF-8 BOM, not JSON, truncated, or the root is not an object | 'This file is damaged or is not a backup' |
 | `wrongFormat` | `format` missing or different | 'This is not a ZeroCart backup' |
-| `incompatibleVersion` | `schemaVersion` newer than supported | 'Made by a newer version of ZeroCart. Update the app first' |
-| `invalid(path, reason)` | any rule in section 3 fails | 'The backup contains invalid data (<where>)' |
+| `incompatibleVersion` | `schemaVersion` newer than supported, or older than 1 with no upgrader | 'Made by a newer version of ZeroCart. Update the app first' |
+| `invalid(path, reason)` | any rule in section 3 fails, including a missing or non-integer `schemaVersion` | 'The backup contains invalid data (<where>)' |
 
 ## 6. Restore behaviour (replace-all)
 
