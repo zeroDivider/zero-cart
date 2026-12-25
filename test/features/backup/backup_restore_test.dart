@@ -30,6 +30,24 @@ void main() {
     expect(encoded, fixtureFile.readAsStringSync());
   });
 
+  test('restore of a file without settings writes theme_mode system', () async {
+    final db = AppDatabase.memory();
+    addTearDown(db.close);
+    final service = _service(db);
+    final root = jsonDecode(
+      File('test/features/backup/fixtures/sample_backup.json')
+          .readAsStringSync(),
+    ) as Map<String, dynamic>;
+    (root['data']! as Map<String, dynamic>).remove('settings');
+
+    await service.restore(_validator.validate(utf8.encode(jsonEncode(root))));
+
+    final theme = await (db.select(
+      db.appSettings,
+    )..where((t) => t.key.equals(SettingsRepository.themeModeKey))).getSingle();
+    expect(theme.value, 'system');
+  });
+
   test('restore replaces existing rows instead of merging', () async {
     final db = AppDatabase.memory();
     addTearDown(db.close);

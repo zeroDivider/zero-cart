@@ -78,6 +78,13 @@ void main() {
     );
   });
 
+  test('json root that is not an object is corrupt', () {
+    expect(
+      () => _validator.validate(utf8.encode('[]')),
+      throwsA(isA<BackupCorruptError>()),
+    );
+  });
+
   test('truncated file is corrupt', () {
     final truncated = utf8.encode(
       File('test/features/backup/fixtures/sample_backup.json')
@@ -119,6 +126,20 @@ void main() {
     expect(
       () => _validator.validate(_encode(root)),
       throwsA(isA<BackupIncompatibleVersionError>()),
+    );
+  });
+
+  test('missing schemaVersion is invalid', () {
+    final root = _fixtureMap()..remove('schemaVersion');
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(
+        isA<BackupInvalidError>().having(
+          (e) => e.path,
+          'path',
+          'schemaVersion',
+        ),
+      ),
     );
   });
 
@@ -179,6 +200,17 @@ void main() {
         (root['data']! as Map<String, dynamic>)['lists']! as List<dynamic>;
     (lists.first as Map<String, dynamic>)['archiveReason'] = 'deleted';
 
+    expect(
+      () => _validator.validate(_encode(root)),
+      throwsA(isA<BackupInvalidError>()),
+    );
+  });
+
+  test('whitespace-only store name is invalid', () {
+    final root = _fixtureMap();
+    final stores =
+        (root['data']! as Map<String, dynamic>)['stores']! as List<dynamic>;
+    (stores.first as Map<String, dynamic>)['name'] = '   ';
     expect(
       () => _validator.validate(_encode(root)),
       throwsA(isA<BackupInvalidError>()),
