@@ -416,6 +416,23 @@ Future<FinishListResult> finishList(String listId,
 - **Verify:** widget tests with fake picker and service; manual export and import on Android and iOS, including a corrupted file.
 - **Docs:** README 'Backups' section.
 
+### APP-023a System backup posture (Android Auto Backup, iOS device backup)
+
+- **Context:** the JSON export (ADR-0005) is the only backup the user can see. The OS also copies the Drift file (`zero_cart.sqlite` in the documents dir) by default, but nothing records or controls that. Make it a deliberate decision and keep the app safe when a raw database file is restored.
+- **Requirements:**
+  1. Android: in `AndroidManifest.xml` set `android:allowBackup="true"`, `android:dataExtractionRules="@xml/data_extraction_rules"` (Android 12+) and `android:fullBackupContent="@xml/backup_rules"` (older). Both rule files include only the database directory (`zero_cart.sqlite`, plus the `-wal` and `-shm` files if present) and exclude caches and the temp directory, so exported JSON files are never backed up. Include the database in both `cloud-backup` and `device-transfer`; confirm the current attribute names in the Android docs first.
+  2. iOS: change nothing in code. Check that nothing sets `isExcludedFromBackup` on the database, and record the check in the report.
+  3. Downgrade guard: if the opened database has a user_version greater than `schemaVersion`, do not run the app on it. Show a full-screen message ("This data was made by a newer version of ZeroCart. Update the app.") and leave the file untouched. Put the check in `lib/data/` and show the screen through the existing `AsyncBody`/error path (ADR-0007). Do not delete or migrate the file.
+  4. Pre-restore safety snapshot (move into APP-022/023 if those are still open): before `restore()` writes, `BackupService` saves `buildBackup()` to `pre-restore.json` in the app support directory (replacing the previous one). On restore failure or a later "Undo restore" in Settings, that file goes through the same validator and restore engine. Cancelling at any point changes nothing.
+  5. Write ADR-0008 "System backup posture" recording: rely on the OS copy of the SQLite file as a best-effort safety net, and JSON export as the real, portable backup. Reconsider if the app gets a backend or the database grows past the Auto Backup size limit (25 MB).
+- **Components:** `android/app/src/main/` (manifest, `res/xml/*`), `lib/data/` (version check), `features/backup/` (snapshot, undo), `docs/adr/0008-system-backup-posture.md`.
+- **Depends on:** APP-023.
+- **Reuse:** `AppDatabase`, `BackupService.buildBackup` and `restore`, `AsyncBody`, `AppMessenger`.
+- **Acceptance:** an installed build restored from Auto Backup opens with its data; a database with a newer user_version is not modified and shows the update message; a failed or undone restore returns to the exact previous data; exported JSON files are not in the backup scope.
+- **Verify:** unit test for the version check with an in-memory database at user_version 99; round-trip test for snapshot, restore and undo; forced-failure test leaves the snapshot intact. Manual on a real Android device: `adb shell bmgr backupnow <package>`, uninstall, reinstall, `adb shell bmgr restore` and confirm the data. Manual on iOS: restore from a device backup if one is available, otherwise list it under "could not verify".
+- **Docs:** README "Backups" section (system backup is best-effort; export a JSON file to be sure); `docs/deviations.md` if APP-022/023 text changes; `docs/codebase-map.md`.
+- **Hard stop:** this edits the manifest, which `AGENTS.md` treats as security-sensitive. Get the owner's OK on the rule files before committing.
+
 ---
 
 ## Phase 8: Quality and release
@@ -427,7 +444,7 @@ Future<FinishListResult> finishList(String listId,
 - **Context:** PRD NF-2.
 - **Requirements:** complete `app_sr_Latn.arb` for every key, with ICU plurals using one, few and other. Add a check to `tool/check.sh` that fails on untranslated keys and on hard-coded user-visible strings in `lib/features/` (a simple scripted search for `Text('` and similar). The owner reviews the Serbian wording.
 - **Components:** `lib/l10n/`, `tool/check.sh`.
-- **Depends on:** APP-023.
+- **Depends on:** APP-023a.
 - **Reuse:** `lib/l10n/app_en.arb`, `lib/l10n/app_sr_Latn.arb`; `tool/check.sh`; existing ICU keys from shipped features.
 - **Acceptance:** no untranslated keys; plural tests for counts 1, 2, 5, 11, 12, 21, 22 and 25 return the right forms; key screens render in Serbian at 200% text without clipping.
 - **Verify:** unit tests on the plural messages; widget tests in both locales; owner review.
